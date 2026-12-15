@@ -48,16 +48,21 @@ $('enter').onclick=async event=>{
  clearTimeout(upgrade);
  const el=$('enter'),normal=el.innerHTML;
  $('explore').disabled=el.disabled=true;
- el.textContent='正在载入引擎…';
+ const panel=$('transfer'),bar=$('walkProgress');
+ let cancelled=false;
+ function progress(value,label){
+  if(cancelled)return;
+  bar.value=value;$('percent').textContent=value+'%';
+  if(label)$('progressText').textContent=label;
+ }
+ progress(2,'正在载入引擎…');panel.hidden=false;
+ el.textContent='载入中…';
  let engineTimer;
  const engine=Promise.race([import('./residence.js'),new Promise((_,reject)=>{
   engineTimer=setTimeout(()=>reject(Error('引擎下载超时')),18000);
  })]);
- const show=()=>{$('progressText').textContent=el.textContent};
- const status=new MutationObserver(show);show();status.observe(el,{childList:true});
  const delayed=setTimeout(()=>lookWhileLoading(album),380);
- let cancelled=false;
- const cancel=()=>{cancelled=true};
+ const cancel=()=>{cancelled=true;panel.hidden=true};
  $('leave360').addEventListener('click',cancel);
  if(event.isTrusted)audio();
  else document.addEventListener('pointerdown',audio,{once:true});
@@ -65,14 +70,17 @@ $('enter').onclick=async event=>{
   const tour=await engine;
   clearTimeout(engineTimer);
   if(cancelled)return;
-  await tour.prepareTour(album);
+  progress(10,'正在准备光照…');
+  await tour.prepareTour(album,progress);
   clearTimeout(delayed);
   if(!cancelled){
    // Paint the last loading status before GPU compilation occupies the thread.
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    if(!cancelled){
     $('leave360').removeEventListener('click',cancel);
-    tour.enter(album,finishLoading());
+    await tour.enter(album,finishLoading());
+    progress(100,'漫游就绪');
+    await new Promise(resolve=>setTimeout(resolve,220));
    }
   }
  }catch(e){
@@ -82,7 +90,7 @@ $('enter').onclick=async event=>{
   hint.textContent=String(e).includes('WebGL')?'自由漫游需要 WebGL 2，仍可选择全景看房':'漫游资源未能载入，请点「自由漫游」重试';
   hint.style.display='block';setTimeout(()=>hint.style.display='',6000);
  }finally{
-  clearTimeout(engineTimer);status.disconnect();clearTimeout(delayed);$('leave360').removeEventListener('click',cancel);
+  clearTimeout(engineTimer);panel.hidden=true;clearTimeout(delayed);$('leave360').removeEventListener('click',cancel);
   $('explore').disabled=el.disabled=false;el.innerHTML=normal;
  }
 };

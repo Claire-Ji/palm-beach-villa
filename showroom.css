@@ -137,7 +137,16 @@ input{accent-color:var(--pink)}
 #bar,#panoNav,#poolHours{gap:2px}
 #bar select,#prefs select{border-radius:0}
 #prefs select{background:var(--white);color:var(--ink)}
-#prefs,.preparing #transfer{border-top:4px solid var(--pink)}
+#prefs,#transfer:not([hidden]){border-top:4px solid var(--pink)}
+#transfer{position:fixed;right:var(--pad);bottom:var(--pad);z-index:15;width:min(304px,90vw);pointer-events:none}
+body:not(.preparing) #transfer b,.pending #transfer b,.hidden #transfer:not([hidden]){display:none}
+.loadLabel{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+#percent{font:18px var(--block);letter-spacing:.04em}
+#walkProgress{appearance:none;width:100%;height:6px;border:0;background:#ffffff30}
+#walkProgress::-webkit-progress-bar{background:transparent}
+#walkProgress::-webkit-progress-value{background:var(--sun);transition:width .14s}
+#walkProgress::-moz-progress-bar{background:var(--sun)}
+@media(max-width:880px){.preparing #panoUI>div:first-child{display:none}#transfer{right:50%;transform:translateX(50%);bottom:max(20px,env(safe-area-inset-bottom))}}
 #transfer span,.sun-control output{color:var(--sky)}
 #panoNav button[aria-pressed=true],#poolHours button[aria-pressed=true],#bar button:is(:hover,.active){
  background:var(--white);color:var(--ink);box-shadow:inset 0 3px var(--pink)

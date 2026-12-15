@@ -1,3 +1,4 @@
+import {nightSky} from './night.js';
 import {ambientOn,listenFrom,rest,rainSound} from './coast.js';
 // Project equiangular Blender photographs directly onto the viewing rays.
 // No GLB geometry is replaced. The walk and panorama have separate contexts.
@@ -21,7 +22,7 @@ const initial=['morning','afternoon','sunset','night','rain'].indexOf(new URLSea
 let dryHour=initial>=0&&initial<4?initial:2;
 export function terraceHour(){return dryHour}
 const c=$('sphere'),body=document.body,limit=(x,a,b)=>Math.min(b,Math.max(a,x));
-let view,program,tex,dir,scale,request=0,index=0,active=false,valid=false;
+let night,view,program,tex,dir,scale,request=0,index=0,active=false,valid=false;
 let yaw=0,pitch=0,fov=1,zoom=1,token=0;
 // Some document viewers permit scripts and Canvas 2D but expose no WebGL.
 // Project the same sphere, using small scanline spans to amortize trigonometry.
@@ -92,6 +93,8 @@ function prepare(){
  }`);
  shader(gl.FRAGMENT_SHADER,`precision highp float;
  in vec2 uv;uniform vec2 scale,dir;uniform sampler2D panorama;
+ uniform bool night;
+ ${nightSky}
  out vec4 color;
  void main(){
   vec3 v=normalize(vec3(uv*scale,1.));
@@ -100,8 +103,16 @@ function prepare(){
   vec2 dx=dFdx(st),dy=dFdy(st);
   dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
   color=textureGrad(panorama,st,dx,dy);
+  if(night){
+   float angle=(st.x-.5)*6.2831853;
+   vec3 ray=vec3(sin(angle)*length(vec2(v.x,vertical.y)),vertical.x,-cos(angle)*length(vec2(v.x,vertical.y)));
+   // Occlude stars behind silhouettes, stucco and dense clouds.
+   float clearSky=smoothstep(.065,.22,color.b-color.r)*(1.-smoothstep(.27,.51,color.r));
+   color.rgb+=milkyWay(ray)*clearSky;
+  }
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ night=gl.getUniformLocation(program,'night');
  dir=gl.getUniformLocation(program,'dir');scale=gl.getUniformLocation(program,'scale');tex=gl.createTexture();
  gl.bindTexture(gl.TEXTURE_2D,tex);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
@@ -131,6 +142,7 @@ function draw(){
  fov=(index===2||index===3?Math.max(span,Math.min(1.04,.444/aspect)):span)/zoom;
  if(flat){drawFlat(w,h,aspect);return}
  if(c.width!==w||c.height!==h){c.width=w;c.height=h;gl.viewport(0,0,w,h)}
+ gl.uniform1i(night,index===2&&dryHour===3);
  gl.uniform2f(scale,aspect*fov,fov);gl.uniform2f(dir,yaw,pitch);gl.drawArrays(gl.TRIANGLES,0,3);
  if(stormActive&&drops&&index===3){
   drops(program,yaw,pitch,aspect*fov,fov);

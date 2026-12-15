@@ -1,3 +1,4 @@
+import {nightSky} from './night.js';
 import {bathMirrors} from './mirrors.js';
 import {windowLight} from './sunshafts.js';
 import {surface,solar,sunHue,illuminance,rain,setWaterTime} from './shore.js';
@@ -31,7 +32,7 @@ const table=[
 ];
 
 import book from './book.js';
-import { Walker,spots,pace } from './walk.js';
+import { Walker,spots,pace,cabanas } from './walk.js';
 import {listenFrom,rest,rainSound} from './coast.js';
 let walker,album=0,doorOpen=false,sceneState='',ktx,meta,travel=0,shutter=false;
 const params=new URLSearchParams(location.search);
@@ -92,6 +93,7 @@ function timeOfDay(){
  scene.environmentIntensity=e;scene.backgroundIntensity=bg;
  scene.backgroundRotation.y=[-.36,0,1.5,2.4,1.76][i];scene.environmentRotation.y=scene.backgroundRotation.y;
  skyMat.uniforms.tint.value.setHex([0xffe2c9,0xe1f7ff,0xffac8b,0x5477bf,0xbdd4ec][i]);
+ skyMat.uniforms.night.value=i===3;
  skyMat.uniforms.direct.value=[.83,1,1.23,0,0][i];
  skyMat.uniforms.level.value=bg;skyMat.uniforms.angle.value=scene.backgroundRotation.y;
  renderer.toneMappingExposure=[1.12,1.17,1.06,1.19,1.016][i];renderer.shadowMap.needsUpdate=true;
@@ -147,35 +149,26 @@ function tex(src,color=false){
  return textures.get(src);
 }
 function animateMaterial(m,k){
- const palm=k.startsWith('Palm')||k==='Bougainvillea',voile=k==='Voile',water=['Water','Atlantic','Foreshore'].includes(k),foam=k==='Spindrift',bird=k==='Ivory stock';
+ const palm=k.startsWith('Palm')||k==='Bougainvillea',voile=k==='Voile',water=['Water','Atlantic','Foreshore'].includes(k),bird=k==='Ivory stock';
 
- if(!palm&&!voile&&!water&&!bird&&!foam)return;
+ if(!palm&&!voile&&!water&&!bird)return;
  m.customProgramCacheKey=()=>k;
  m.onBeforeCompile=shader=>{
   shader.uniforms.tick=t;
   const head='uniform float tick; varying vec3 worldCoord;\n';
-  shader.vertexShader=head+shader.vertexShader.replace('#include <project_vertex>',`
+  if(bird)shader.uniforms.illum=illuminance;
+  shader.vertexShader=(bird?'uniform float illum;':'')+head+shader.vertexShader.replace('#include <project_vertex>',`
    vec4 vWorld=modelMatrix*vec4(transformed,1.);
    worldCoord=vWorld.xyz;
    ${voile?'vWorld.z+=.052*sin(tick*1.24+vWorld.x*4.+vWorld.y*1.07)*(1.-smoothstep(.0,3.9,mod(vWorld.y,3.52)));':''}
    ${bird?'if(vWorld.z< -40.){vWorld.x+=12.*sin(tick*.11+vWorld.z*.013);vWorld.y+=.26*sin(tick*1.38+vWorld.z*.4);}':''}
-   ${foam||k==='Foreshore'?'vWorld.z+=.33*sin(tick*.952+vWorld.x*.126);vWorld.y+=.012*cos(tick*1.45+vWorld.x*.57);':''}
+   ${bird?'if(vWorld.z< -40.&&illum<.2)vWorld.y-=40.;':''}
    ${k==='Water'?'vWorld.y+=.005*sin(tick*1.15+vWorld.x*3.+vWorld.z*4.);':''}
    vec4 mvPosition=viewMatrix*vWorld;
    gl_Position=projectionMatrix*mvPosition;
   `);
   shader.fragmentShader=head+shader.fragmentShader;
   if(water)surface(shader,k);
-  if(foam){
-   shader.uniforms.shower=rain;
-   shader.fragmentShader='uniform float shower;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-    float surfDist=distance(cameraPosition,worldCoord);
-    float froth=sin(worldCoord.x*2.31+tick)+cos(worldCoord.z*2.41-tick*.83);
-    diffuseColor.a*=mix(.56,.137,smoothstep(5.,29.,surfDist))*(.74+.127*froth);
-    outgoingLight*=1.-.65*shower;
-    #include <opaque_fragment>
-   `);
-  }
   if(palm)shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec3 p=worldCoord;
@@ -200,7 +193,7 @@ function photograph(){
 $('shafts').oninput=()=>{
  $('beamAmount').value=$('shafts').value+'%';dirty=true;
 };
-async function init(){
+async function init(progress){
  const probe=document.createElement('canvas').getContext('webgl2');
  if(!probe)throw Error('WebGL 2 unavailable');
  const debug=probe.getExtension('WEBGL_debug_renderer_info');
@@ -214,21 +207,26 @@ async function init(){
  updateGlass=bathMirrors(scene,renderer,software);
  drawDaylight=windowLight(renderer,sun,software);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
- $('enter').textContent='载入光照…';
+ progress(15,'载入天空与室内光照…');
  if($('sky').selectedIndex===4)clouds().catch(()=>{showerData=null});
  if(!params.has('full')&&!params.has('ktx'))firstMaps();
+ let completed=0;
  const [hdr,definitions,walk]=await Promise.all([
   bounded(new HDRLoader().loadAsync(params.has('full')?'data/sky.hdr':'quick/sky.hdr'),11500,'天空光照'),
-  ...['maps','walk'].map(name=>binary('estate/'+name+'.json',10000).then(buf=>JSON.parse(new TextDecoder().decode(buf)))),readLight()]);
+  ...['maps','walk'].map(name=>binary('estate/'+name+'.json',10000).then(buf=>JSON.parse(new TextDecoder().decode(buf)))),readLight()].map(async request=>{
+   const result=await request;progress(15+4*++completed);return result;
+  }));
  summerSky=hdr;meta=definitions;walker=new Walker(walk);
  if(params.has('ktx')){
   const {KTX2Loader}=await import('three/addons/loaders/KTX2Loader.js');
   ktx=new KTX2Loader().setTranscoderPath('./vendor/three/examples/jsm/libs/basis/').detectSupport(renderer).setWorkerLimit(2);
  }
  hdr.mapping=T.EquirectangularReflectionMapping;scene.environment=hdr;
- skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{sunDir:solar,sunColor:sunHue,direct:{value:0},sky:{value:hdr},tint:{value:new T.Color()},level:{value:1},angle:{value:0}},
+ skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:false},sunDir:solar,sunColor:sunHue,direct:{value:0},sky:{value:hdr},tint:{value:new T.Color()},level:{value:1},angle:{value:0}},
  vertexShader:'varying vec3 v;void main(){v=position-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform sampler2D sky;uniform vec3 sunDir,sunColor;uniform float direct; uniform vec3 tint;uniform float level;uniform float angle;varying vec3 v;
+ fragmentShader:`uniform bool night;
+ ${nightSky}
+ uniform sampler2D sky;uniform vec3 sunDir,sunColor;uniform float direct; uniform vec3 tint;uniform float level;uniform float angle;varying vec3 v;
  void main(){
  vec3 a=normalize(v);vec2 uv=vec2(fract(.5+(atan(-a.z,a.x)+angle)/6.283185),.5+asin(a.y)/3.14159);
  vec3 c=texture2D(sky,uv).rgb*tint*level;
@@ -242,6 +240,10 @@ async function init(){
  c=mix(c,c*vec3(.56,.72,1.29),low*(1.-skyline)*.74);
  c+=low*skyline*vec3(.48,.188,.057)*(.32+exp(-arc*1.85));
  c+=direct*sunColor*(disk*52.+haze+low*.72*exp(-arc*3.91))*smoothstep(-.013,.017,a.y);
+ if(night){
+  float mask=1.-smoothstep(.046,.117,c.b);
+  c+=milkyWay(a)*vec3(.39,.50,.69)*(.21+.79*mask);
+ }
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -252,18 +254,22 @@ async function init(){
 // Only wait for the envelope and the room occupied by the visitor. Other
 // geometry, landscaping and maps can complete after the camera is usable.
 const rooms=['salon','landing','dining','dining','study','study','study','landing','landing','suite','suite','suite','suite','guest','guest','drive','deck','deck','beach','landing','guest','study','landing','suite','suite'];
-async function openSpace(spot){
+async function openSpace(spot,progress){
  go(spot);
  const requested=desired(),core=new Set(['shell',rooms[spot]]);
  const names={shell:'建筑主体',salon:'客厅家具',landing:'门厅与楼梯',dining:'餐厨空间',study:'书房与阳光房',suite:'主卧套房',guest:'客卧',deck:'泳池露台',beach:'海滩',drive:'前院'};
  const waiting=requested.filter(z=>core.has(z));
- const status=()=>{$('enter').textContent=waiting.length?'载入'+names[waiting[0]]+'…':'正在布置场景…'};
+ // The two essential models account for 56 points. Reserve the last
+ // quarter of each model's share for decompression, parsing and materials.
+ const parts=waiting.map(()=>0);
+ const status=()=>progress(34+Math.floor(56*parts.reduce((a,b)=>a+b,0)/parts.length),
+  waiting.length?'载入'+names[waiting[0]]+'…':'正在布置场景…');
  status();
- const essential=waiting.slice().map(async z=>{
-  await loadZone(z);
-  waiting.splice(waiting.indexOf(z),1);status();
+ const essential=waiting.slice().map(async (z,i)=>{
+  await loadZone(z,f=>{parts[i]=Math.max(parts[i],f*.75);status()});
+  parts[i]=1;waiting.splice(waiting.indexOf(z),1);status();
  });
- const extras=requested.filter(z=>!core.has(z)).map(loadZone);
+ const extras=requested.filter(z=>!core.has(z)).map(z=>loadZone(z));
  const settled=Promise.allSettled(extras);
  await Promise.all(essential);
  await Promise.race([settled,new Promise(resolve=>setTimeout(resolve,330))]);
@@ -322,18 +328,29 @@ function levelFor(name){
  }
  return '';
 }
-function loadZone(zone){
+function loadZone(zone,onRead){
  const name=zone+levelFor(zone);
- if(!files.has(name))files.set(name,loadGLB(zone,name).catch(e=>{files.delete(name);throw e}));
+ if(!files.has(name))files.set(name,loadGLB(zone,name,onRead).catch(e=>{files.delete(name);throw e}));
  return files.get(name);
 }
-async function loadGLB(zone,name){
- const data=await unpack(name+'.glb');
+async function loadGLB(zone,name,onRead){
+ const data=await unpack(name+'.glb',onRead);
  const room=await bounded(gltf.parseAsync(data,'estate/'),7500,zone+' 模型解码');
  const jobs=[];
  room.scene.traverse(o=>{
   if(!o.isMesh)return;
   const m=o.material,k=m.name,[map,art]=meta[k]||[];
+  if(zone==='beach'&&k==='Spindrift'){o.visible=false;return}
+  if(k==='Foreshore'){
+   // Continuous water sheet slopes below the ocean beyond the sand edge.
+   const sheet=new T.PlaneGeometry(240,5.6,1,28).rotateX(-Math.PI/2);
+   const v=sheet.attributes.position;
+   for(let i=0;i<v.count;i++){
+    const z=v.getZ(i)-32.2;
+    v.setXYZ(i,v.getX(i),-1.432-.051*Math.max(0,-z-31.65),z);
+   }
+   o.geometry=sheet;o.position.set(0,0,0);o.scale.setScalar(1);
+  }
   const key=k+!!o.geometry.attributes.color+!!o.geometry.attributes.uv;
   o.castShadow=!['Air glass','Voile','Water','Atlantic','Nacre 2','Crystal','Foreshore'].includes(k);
   o.receiveShadow=true;
@@ -343,7 +360,6 @@ async function loadGLB(zone,name){
   m.shadowSide=T.DoubleSide;
   if(m.transparent)m.depthWrite=false;
   if(k.startsWith('Palm'))m.color.multiplyScalar(.57);
-  if(k==='Spindrift'){m.transparent=true;m.depthWrite=false}
   if(k==='Voile')m.opacity=.71;
   if(k==='Silvered glass')m.roughness=.154;
   if(k==='Etched opal'){m.emissive.setRGB(1,.72,.4);m.emissiveIntensity=1.65}
@@ -398,6 +414,14 @@ async function loadGLB(zone,name){
  });
  const pivot=new T.Group();
  pivot.add(room.scene);
+ if(zone==='beach'){
+  // Optional furnishings should never delay the shoreline or a first view.
+  import('./strand.js').then(({furnishBeach})=>{
+   const finishes=furnishBeach(pivot,tex);
+   renderer.shadowMap.needsUpdate=true;dirty=true;
+   return finishes;
+  }).then(()=>{dirty=true}).catch(e=>console.warn('Beach finishes',e));
+ }
  if(zone==='west'||zone==='east'){
   const sign=zone==='east'?1:-1;pivot.position.set(sign*1.192,0,7.18);
   room.scene.position.copy(pivot.position).negate();hinges.push([sign,pivot]);
@@ -438,6 +462,7 @@ let frames=0;
 export function report(){return {frames,triangles:renderer.info.render.triangles,draws:renderer.info.render.calls,pos:camera.position.toArray(),seated,lights,software,door:walker?.door,height:walker?.height,weather:$('sky').selectedIndex,raining:!!fall?.visible,zone:[...zones.values()].filter(z=>z.visible).map(z=>z.name),ktx:!!ktx}}
 let prev=0,walk=0,frameTime=0;
 const seats=[
+ ...cabanas.flatMap(([x,y])=>[-1,1].map(side=>[x+side*.81,y-.28,-.419,0,.034])),
  [-1.387,5.365,1.163,-1.075,-.054],[1.454,4.572,1.16,1.025,-.051],[1.456,6.154,1.16,1.857,-.05],[9.332,2.995,1.144,.04,.08],[10.89,-5.61,1.181,-1.57,.131],
  [2.87,11.138,.871,0,.087],[-2.87,11.138,.871,0,.087],[12.283,16.38,.981,0,.168],[-13.131,16.62,1.13,-1.326,.047],
  [9.219,10.06,4.682,0,-.136],[-9.219,10.06,4.682,0,-.136],
@@ -472,7 +497,7 @@ function step(dt){
 let lastShadow=-1;
 $('radar').onclick=()=>$('map').click();
 $('map').onclick=()=>{keys.clear();stick.set(0,0);showPlan(walker)};
-let counted=0,t0=0,frameFence;
+let counted=0,t0=0,frameFence,firstFrame;
 function frame(now){
  if(!live)return;
  if($('plan').open){prev=now;requestAnimationFrame(frame);return}
@@ -496,6 +521,7 @@ function frame(now){
     const gl=renderer.getContext();
     frameFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
   }
+  firstFrame?.();firstFrame=null;
   frames++;frameTime=performance.now();
   if(frameTime-t0>=1700){
    $('fps').textContent=((frames-counted)*1000/(frameTime-t0)).toFixed(1)+' FPS  ·  '+canvas.width+' × '+canvas.height+(software?'  ·  CPU':'');
@@ -505,12 +531,12 @@ function frame(now){
  if(software&&speed.length()<.01&&!dirty)setTimeout(()=>requestAnimationFrame(frame),95);
  else requestAnimationFrame(frame);
 }
-export async function prepareTour(page){
+export async function prepareTour(page,progress=()=>{}){
  album=page;
  $('sky').selectedIndex=page===2?terraceHour():book[page][4]??(page===1?0:1);
- if(!ready)await init();
- await openSpace(book[album][3]);
- $('enter').textContent='正在绘制首帧…';
+ if(!ready)await init(progress);
+ await openSpace(book[album][3],progress);
+ progress(96,'正在绘制首帧…');
 }
 export function enter(page,view){
  go(book[page][3]);
@@ -519,8 +545,9 @@ export function enter(page,view){
  prev=t0=performance.now();counted=frames;
  body.classList.add('live');live=true;rainSound(rain.value>.5);sharpen();requestAnimationFrame(frame);
  tell('拖动环顾　·　WASD 移动　·　H 隐藏界面');
+ return new Promise(resolve=>{firstFrame=resolve});
 }
-$('close').onclick=()=>{body.className='';live=false;document.exitPointerLock();keys.clear();rest()};
+$('close').onclick=()=>{body.className='';live=false;firstFrame?.();firstFrame=null;document.exitPointerLock();keys.clear();rest()};
 $('sky').onchange=timeOfDay;$('quality').onchange=()=>{resize();sharpen()};$('spot').onchange=e=>go(e.target.selectedIndex);
 $('lights').onclick=()=>{lights=!lights;setLights()};
 let standPose;
@@ -530,8 +557,8 @@ $('sit').onclick=()=>{
  }
  if(walker.ramp)return tell('请先走到楼层平台');
  const distance=([x,y])=>Math.hypot(walker.x-x,walker.y-y);
- const place=seats.filter(s=>(s[2]>3)===!!walker.level).sort((a,b)=>distance(a)-distance(b))[0];
- if(distance(place)>6.8)return tell('请靠近沙发、阳台座椅或池畔躺椅');
+ const place=seats.filter(s=>(s[2]>3)===!!walker.level&&(s[2]<0)===(walker.y>=24.09)).sort((a,b)=>distance(a)-distance(b))[0];
+ if(!place||distance(place)>6.8)return tell('请靠近沙发、阳台座椅或池畔躺椅');
  const [x,y,h,ry,rx]=place;standPose=camera.rotation.clone();
  seated=true;$('sit').textContent='起身';camera.position.set(x,h,-y);camera.rotation.set(rx,ry,0);dirty=true;
 };

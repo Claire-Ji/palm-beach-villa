@@ -6,11 +6,21 @@ export function bounded(promise,ms,label,abort){
  });
  return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
 }
-export function binary(url,ms=6500){
+export function binary(url,ms=6500,onRead){
  const controller=new AbortController();
- return bounded(fetch(url,{signal:controller.signal}).then(r=>{
+ return bounded(fetch(url,{signal:controller.signal}).then(async r=>{
   if(!r.ok)throw Error(url+' HTTP '+r.status);
-  return r.arrayBuffer();
+  const size=Number(r.headers.get('Content-Length'));
+  if(!onRead||!size||!r.body||r.headers.has('Content-Encoding'))return r.arrayBuffer();
+  const reader=r.body.getReader(),data=new Uint8Array(size);
+  let offset=0;
+  for(;;){
+   const {done,value}=await reader.read();
+   if(done)break;
+   data.set(value,offset);offset+=value.length;onRead(offset/size);
+  }
+  if(offset!==size)throw Error('Incomplete '+url);
+  return data.buffer;
  }),ms,url,()=>controller.abort());
 }
 function validate(name,buf){
@@ -20,19 +30,19 @@ function validate(name,buf){
  if(name.endsWith('.json')&&![91,123].includes(bytes.getUint8(0)))throw Error('Invalid JSON '+name);
  return buf;
 }
-export async function unpack(name){
+export async function unpack(name,onRead){
  const url='quick/'+name+'.gzbin';
  let bytes;
  try{
   if(!window.DecompressionStream)throw Error('Use JS decoder');
-  bytes=await binary(url,12000);
+  bytes=await binary(url,12000,onRead);
   const gz=new Uint8Array(bytes);
   if(gz[0]!==31||gz[1]!==139)return validate(name,bytes);
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return validate(name,await bounded(new Response(stream).arrayBuffer(),3500,name));
  }catch(e){
   const {gunzipSync}=await import('./vendor/three/examples/jsm/libs/fflate.module.js');
-  const gz=new Uint8Array(bytes || await binary(url,18000));
+  const gz=new Uint8Array(bytes || await binary(url,18000,onRead));
   return validate(name,gz[0]===31&&gz[1]===139?gunzipSync(gz).buffer:gz.buffer);
  }
 }

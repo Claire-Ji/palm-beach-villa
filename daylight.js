@@ -1,3 +1,4 @@
+import {cabanas} from './walk.js';
 import * as T from 'three';
 import {foliageShader,leafShadow} from './breeze.js';
 import {rain,fillHue,gold} from './shore.js';
@@ -38,6 +39,18 @@ export function applyLight(m,k){
      vec2 slab=estatePosition.xz;
      float edge=max(abs(slab.x)-14.56,max(-slab.y-9.27,slab.y-7.53));
      float film=wetness*smoothstep(-.02,.74,edge);
+     ${k==='Sand'?`
+      vec2 cabana=slab.x<0.?vec2(${cabanas[0].join(',')}):vec2(${cabanas[1].join(',')});
+      vec2 local=vec2(slab.x,-slab.y)-cabana;
+      vec2 chaise=vec2(abs(local.x)-.81,local.y);
+      float shade=1.-smoothstep(.0,.53,length(max(abs(chaise)-vec2(.21,.81),vec2(0.))));
+      float tableShade=1.-smoothstep(.06,.41,length(local-vec2(0.,.25)));
+      diffuseColor.rgb*=1.-.52*shade-.42*tableShade;
+      float wash=-slab.y-.36*sin(.41*slab.x)-.19*cos(1.07*slab.x);
+      float tide=smoothstep(29.55,30.63,wash+.047*sin(11.*slab.x));
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.64,.57,.50),tide);
+      roughnessFactor=mix(roughnessFactor,.26,tide);
+     `:''}
      float pool=.48+.19*sin(2.3*slab.x+sin(slab.y*2.))+.134*sin(3.34*slab.y+.77*slab.x)+.097*cos(6.37*slab.x-2.5*slab.y);
      diffuseColor.rgb*=1.-film*(.241+.271*pool);
      roughnessFactor=mix(roughnessFactor,${k==='Honed | sand'||k==='Limestone | rain film'||k==='Seal coat'?'.24-.186*pool':'.44-.093*pool'},film);

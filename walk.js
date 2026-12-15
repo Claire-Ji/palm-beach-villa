@@ -18,7 +18,7 @@ export const spots=[
  ['喷泉前院',-5.077,-18.162,0,.41,-5.17,.119],
  ['池畔露台',-.23,9.78,0,-5.38,15.16,-.141],
  ['躺椅区',10.4,14.55,0,12.163,17.647,-.202],
- ['私人沙滩',-10.301,27.903,0,2.35,8.3,.12],
+ ['私人沙滩',-10.88,24.88,0,-6.36,27.8,-.084],
  ['楼梯上口',-2.544,-.718,1,-2.544,-6.181,-.42],
  ['二楼客卫',-11.859,-1.216,1,-11.963,-5.481,-.174],
  ['一楼客卫',5.505,-4.043,0,6.484,-5.907,-.258],
@@ -31,6 +31,7 @@ const centre=y=>mid-.582*Math.sin(Math.PI*(y-bottom)/(top-bottom));
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
 // Metres per second, shared by keyboard and touch.
 export const pace=Object.freeze({walk:1.93*1.5,run:4*1.5});
+export const cabanas=[[-6.45,26.76],[6.8,26.33]];
 export class Walker{
  constructor(boxes){this.boxes=boxes;this.door=0;this.warp(0)}
  warp(i){const [,x,y,level]=spots[i];Object.assign(this,{x,y,level,ramp:false});return this}
@@ -41,6 +42,11 @@ export class Walker{
    if(x> -3.98&&x< -1.632&&y> -6.71&&y<top)return true;
   }else{
    if(y>31.05||y< -20.55||ax>(y>24.13?28:20.94))return true;
+   for(const [cx,cy] of cabanas){
+    const gap=Math.abs(x-cx);
+    if(Math.abs(gap-.81)<.4+rad&&Math.abs(y-cy)<1.04+rad)return true;
+    if(Math.hypot(gap,y-cy-.25)<.30+rad||Math.hypot(gap,y-cy+.52)<.04+rad)return true;
+   }
    if(y>12.77&&y<20.53&&ax<8.602)return true;
    if(y>=20.345&&y<24.09&&Math.abs(ax-11.91)>1.406)return true;
    if(Math.hypot(x,y+14.673)<2.129)return true;

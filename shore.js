@@ -122,6 +122,20 @@ export function surface(s,k){
    waterBright+=shower*vec3(.055,.072,.079)*smoothstep(.09,.245,length(nw.xz));
    outgoingLight=mix(waterBright,outgoingLight,.14-.072*shower)+sunHue*glitter*illuminance*(1.-shower*.953);
    ${k==='Water'?'outgoingLight+=vec3(.013,.172,.21)*(1.-smoothstep(.12,.38,illuminance))*(.86+.13*ripple);':''}
+   ${k==='Foreshore'?`
+    float line=30.72+.34*sin(q.x*.41)+.19*cos(q.x*1.07);
+    float swash=.29*sin(tick*.95+q.x*.126)+.082*sin(3.3*q.x-tick*.75);
+    float depth=-q.y-line+swash+.026*ripple;
+    if(depth<0.)discard;
+    // Fragmented foam is carried up the beach and thins as it drains.
+    vec2 cell=p*vec2(17.,38.);
+    float bubbles=.48+.17*sin(cell.x+2.*a)+.19*cos(cell.y+b)+.12*c;
+    float front=exp(-depth*4.4);
+    float breaker=pow(max(0.,cos(depth*5.8+tick*1.64+wk*.46)),5.);
+    float lace=front*(.44+.68*bubbles)+.52*breaker*smoothstep(.27,.85,bubbles);
+    vec3 foamColor=vec3(.92,.98,1.)*sunHue*illuminance;
+    outgoingLight=mix(outgoingLight,foamColor,clamp(lace,0.,.9));
+   `:''}
    #include <opaque_fragment>
  `);
 }
