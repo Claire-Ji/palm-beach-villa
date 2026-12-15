@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Palm Beach Residence · 佛罗里达海岸住宅</title>
+<link rel="icon" href="data:,">
+<link rel="modulepreload" href="panorama.js?v=15"><link rel="modulepreload" href="coast.js"><link rel="modulepreload" href="soundtrack.js"><link rel="modulepreload" href="book.js?v=15"><link rel="stylesheet" href="plan.css?v=15"><style>
+*{box-sizing:border-box}body{margin:0;background:#1e2e29;color:#fffaed;font:14px "Noto Sans SC",system-ui,sans-serif;overflow:hidden;--pad:clamp(20px,4vw,76px)}canvas,#cover,#shade{position:fixed;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#cover{object-fit:cover;object-position:50% 51%}#shade{pointer-events:none;background:linear-gradient(#1a18154a,transparent 20%,transparent 50%,#160d067d 84%,#1d110bac)}button,select{font:inherit;letter-spacing:.04em;cursor:pointer;border:none;border-radius:50px;padding:13px 20px;background:#fef8ea;color:#213931;transition:background .2s}button:hover,select:hover{background:#dfcda3}button:disabled{opacity:.7}
+header,footer{position:fixed;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;gap:14px}header{top:30px;text-shadow:0 2px 10px #190d06a6;pointer-events:none}header>*{pointer-events:auto}footer{bottom:var(--pad);align-items:flex-end}small{font:500 11px Arial,sans-serif;letter-spacing:.22em}h1{font:normal clamp(56px,7vw,124px)/1 'Times New Roman',serif;letter-spacing:-.045em;margin:0 0 12px}i{font:italic normal 24px Georgia,serif}#stamp{display:flex;align-items:center;gap:20px}#stamp i{border:1px solid #fff9;border-radius:100%;width:54px;height:54px;display:grid;place-items:center}.title span{letter-spacing:.17em;font-size:13px}#enter{min-width:182px;padding:17px 24px;font-weight:500}#enter b{padding-left:30px;font-size:19px}
+#bar,#prefs,#close,#hint,.live #cover,.live footer,.live #credit,.hidden header,.hidden #bar,.hidden #prefs,.hidden #hint{display:none}.live:not(.hidden) #bar,.live #close,.live:not(.hidden) #prefs.open{display:flex}
+.live #shade{background:linear-gradient(#140a0344,transparent 19%,transparent 80%,#140a0355)}
+#bar,#prefs,#close{color:#fff9ed;background:#18241dcc;border:1px solid #fff3;backdrop-filter:blur(16px)}#bar{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);padding:5px;border-radius:38px;white-space:nowrap;align-items:center}
+#bar button,#bar select{color:inherit;padding:10px 15px;background:none;font-size:13px}#bar option{color:#222}#bar button:hover,#bar select:hover,#bar .active{background:#fffae62b}
+#prefs{position:fixed;right:var(--pad);bottom:95px;flex-direction:column;gap:20px;padding:25px;border-radius:18px;width:min(340px,90vw);font-size:13px}label{display:flex;align-items:center;justify-content:space-between}input{accent-color:#daaa70}#prefs p{margin:0;color:#efe7d8;line-height:2}#prefs select{padding:6px 15px}#hint{position:fixed;top:20%;left:50%;transform:translateX(-50%);border-radius:60px;background:#192522bb;padding:10px 18px;white-space:nowrap;pointer-events:none}
+@media(max-width:760px){#bar{width:95%;justify-content:center;flex-wrap:wrap;border-radius:24px}#bar button,#bar select{padding:10px 9px}#credit{display:none}footer{flex-direction:column;align-items:flex-start;gap:30px}#prefs{bottom:130px}header{top:18px}#stamp i{width:42px;height:42px;font-size:18px}#stamp{gap:10px}small{font-size:9px}.live #stamp small{display:none}}
+#shade{background:linear-gradient(#160e0945,transparent 25%,transparent 46%,#160d0682 82%,#160e09b0)}
+.pagination{display:flex;align-items:center;gap:18px;margin:0 0 17px}.pagination button{display:grid;place-items:center;padding:0;width:42px;height:42px;border:1px solid #fff9;background:#16191420;backdrop-filter:blur(6px);color:inherit;font:22px Georgia,serif}.pagination button:hover{background:#fff2}.pagination small{letter-spacing:.13em}#prefs{max-height:64vh;overflow:auto}
+#bar select{appearance:none;padding-right:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff'/%3E%3C/svg%3E") no-repeat right 10px center}
+#bar select:hover{background-color:#ffffff20}
+#hint{max-width:92%;white-space:normal;text-align:center}.hidden #shade,.hidden #hint{display:none!important}
+@media(max-width:760px){h1{font-size:clamp(43px,10.2vw,64px)}#bar{bottom:14px}#prefs{bottom:118px}#hint{width:83%}#bar select{padding-right:24px}#cover{object-position:var(--focus,50%) center}.pagination button{width:38px;height:38px}}
+.sun-control output{font:12px system-ui;color:#ffda9c;padding-left:4px}.sun-control input{width:44%}.sun-control input:disabled{opacity:.45}
+</style>
+<link rel="stylesheet" href="immersive.css?v=15">
+<link rel="stylesheet" href="showroom.css?v=15">
+<script type="importmap">{"imports":{"./plan.js":"./plan.js?v=15","./showroom.js":"./showroom.js?v=15","./sunshafts.js":"./sunshafts.js?v=15","./shore.js":"./shore.js?v=15","./book.js":"./book.js?v=15","./residence.js":"./residence.js?v=15","./stream.js":"./stream.js?v=15","./daylight.js":"./daylight.js?v=15","./walk.js":"./walk.js?v=15","./panorama.js":"./panorama.js?v=15","three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<canvas id="walk"></canvas>
+<canvas id="sphere" aria-label="360 度全景"></canvas>
+<div id="shade"></div>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.7 3.8 12.6C-2 6.8 5.7-.9 11.3 4.8l.7.8.7-.8c5.6-5.7 13.3 2 7.5 7.8Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 28 18"><path d="M1 9h25m-7-7 7 7-7 7"/></symbol>
+<symbol id="look" viewBox="0 0 28 22"><path d="M21 15c3.4-1 5.5-2.5 5.5-4.3 0-3.2-5.6-5.8-12.5-5.8S1.5 7.5 1.5 10.7s5.6 5.7 12.5 5.7h2M12 12l4.3 4.4-4.3 4.3M14 1v6"/></symbol>
+</svg>
+<header>
+<button id="navOpen" aria-label="打开导航"><svg viewBox="0 0 24 24"><path d="M1 6h22M1 12h22M1 18h16"/></svg></button>
+<button id="stamp" aria-label="Palm Beach Residence 首页">
+<svg viewBox="0 0 60 60" aria-hidden="true">
+<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#ffcc76"/><stop offset=".52" stop-color="#ff8071"/><stop offset="1" stop-color="#ff4198"/></linearGradient><clipPath id="sunLines"><path d="M0 0h60v31H0zm0 33h60v5H0zm0 7h60v4H0zm0 7h60v3H0zm0 6h60v2H0z"/></clipPath></defs>
+<circle cx="30" cy="30" r="27" fill="url(#dusk)" clip-path="url(#sunLines)"/>
+<path fill="#10111a" d="M12 56Q17 36 32 19Q20 22 14 35L14 29 10 34Q12 20 27 18Q19 15 8 21Q14 10 29 15Q24 8 16 7Q27 4 33 15Q36 6 47 6Q39 9 36 16Q47 9 56 20L49 18 50 20Q44 17 37 19Q52 23 47 39L44 31 43 34Q41 24 35 22Q40 29 35 38Q36 28 32 23Q21 40 21 56Z"/>
+</svg>
+<span>PALM BEACH<small>RESIDENCE</small></span></button>
+<nav id="navMain" aria-label="展厅导航"><button data-panel="spaces">空间系列</button><button data-panel="pieces">家具陈设</button><button data-panel="finishes">材质图鉴</button><button data-panel="day">光影时刻</button></nav>
+<button id="saved" aria-label="我的收藏"><svg><use href="#heart"/></svg><span id="countSaved" hidden></span></button>
+<div id="soundSystem">
+<button id="scorePlay" aria-pressed="false"><span class="equalizer"><i></i><i></i><i></i><i></i><i></i></span><span id="scoreStatus">音乐关</span></button>
+<button id="soundPanel" aria-label="音乐设置" aria-expanded="false"><svg width="13" height="7" viewBox="0 0 13 7"><path d="M1 1L6.5 6L12 1" fill="none" stroke="currentColor"/></svg></button>
+<div id="record" hidden><small>BAYSHORE　/　MUSIC</small><b id="tune"></b>
+<label>音乐音量<input type="range" id="scoreLevel" min="0" max="100" value="37"></label><label>环境音量<input type="range" id="ambient" min="0" max="100" value="19"></label><button id="trackNext" hidden>下一首　→</button></div>
+</div><button id="leave360">返回画册</button><button id="close">返回画册</button></header>
+<main id="boutique">
+<section id="feature">
+<div id="visual">
+<img id="cover" draggable="false" alt="挑高海景客厅" fetchpriority="high" src="quick/arrival.webp">
+<div id="pins"></div>
+<button id="expand" aria-label="放大欣赏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</div>
+<div id="story">
+<div class="eyebrow"><svg viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 23C9 22 1 14 1 9a9 9 0 0 1 18 0c0 5-8 13-9 14Zm0-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>Palm Beach<span>Florida</span></div>
+<h1 id="title">The Salon</h1><h2 id="subtitle">挑高海景客厅</h2>
+<p id="copy"></p>
+<div class="actions"><button id="explore"><svg><use href="#look"/></svg>全景看房</button><button id="enter"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M7 3h12c3 0 4 4 5 9s-2 7-5 3l-2-2H9l-2 2c-3 4-6 2-5-3s2-9 5-9Z"/><path d="M6 8h5M8.5 5.5v5M16 9h.2M19 7h.2" stroke-width="2"/></svg>自由漫游</button></div>
+</div><div class="pagination"><button aria-label="上一张" id="back"><svg><use href="#arrow"/></svg></button>
+<div id="position"><span id="pageNo">01</span><div><i id="measure"></i></div><span>17</span></div><small hidden id="counter">01　/　17</small>
+<button aria-label="下一张" id="next"><svg><use href="#arrow"/></svg></button></div>
+</section>
+<section class="shelf"><div class="shelfHead"><h2>空间系列</h2><small>SPACES</small><button data-panel="spaces">全部空间 <svg><use href="#arrow"/></svg></button></div><div id="edits"></div></section>
+<section class="shelf"><div class="shelfHead"><h2>家具陈设</h2><small>FURNITURE</small><button data-panel="pieces">全部单品 <svg><use href="#arrow"/></svg></button></div><div id="products"></div></section>
+<div id="colophon"><span>Palm Beach Residence</span><button id="golden">黄昏露台</button><button id="rainChoice" aria-pressed="false"><span>午后阵雨</span></button><button id="up">回到顶部 ↑</button></div>
+</main>
+<dialog id="library" aria-labelledby="shelfTitle"><div class="panelHead"><button aria-label="返回" id="previousPanel" hidden>←</button><h2 id="shelfTitle"></h2><button id="cancel" aria-label="关闭面板">×</button></div><div id="contents"></div></dialog>
+<div id="panoUI"><div><small>360°　 /　 <span id="panoPart"></span></small><h2 id="panoTitle"></h2><span>拖动环顾　·　滚轮或双指缩放　·　H 隐藏界面</span></div>
+<div id="transfer" role="status"><span>自由漫游准备中　·　可先拖动环顾</span><div id="progressText"></div></div><div id="panoNav"><button>午后客厅</button><button>晨光主卧</button><button>池畔露台</button><button>午后阵雨</button><button>海景主卫</button></div></div>
+<div id="poolHours" role="group" aria-label="露台时段与天气" hidden><button>清晨</button><button>午后</button><button>黄昏</button><button>蓝调夜晚</button><button>阵雨</button></div>
+<div id="panoLoad"  hidden></div><div id="bar">
+<select aria-label="时间与天气" id="sky"><option>清晨</option><option selected>午后</option><option>日落</option><option>蓝调夜晚</option><option>午后阵雨</option></select>
+<select aria-label="位置" id="spot"></select>
+<button id="map">平面图</button><button id="door">开门</button><button id="sit">坐下</button><button id="lights">灯光</button><button id="photo">拍照</button><button id="config">设置</button>
+</div>
+<button id="radar" aria-label="查看当前位置，打开平面图"><canvas width="480" height="296" id="localMap"></canvas></button>
+<aside id="prefs"><label>画质<select id="quality"><option>Medium</option><option selected>High</option><option>Ultra</option></select></label>
+<label class="sun-control"><span>室内补光 <output id="fillAmount" for="fill">100%</output></span><input id="fill" type="range" min="0" max="180" step="5" value="100"></label>
+<label class="sun-control"><span>光束强度 <output id="beamAmount" for="shafts">100%</output></span><input id="shafts" type="range" min="0" max="180" step="5" value="100"></label>
+<label>视角灵敏度<input id="speed" type="range" min="1" max="10" value="4"></label>
+<label>环境音量<input id="volume" type="range" min="0" max="100" value="19"></label>
+<label>背景音乐<input id="music" type="checkbox"></label>
+<label>行走起伏<input id="bob" type="checkbox"></label>
+<p>拖动环顾 · 双击锁定鼠标 · Esc 释放<br>WASD 移动 · Shift 加速<br>E 开关入户门 · H 隐藏界面<br>触屏左侧滑动移动，右侧滑动环顾</p><div id="fps"></div></aside>
+<dialog id="plan" aria-label="住宅平面图"><article><nav><small>PALM BEACH　 /　 PLAN</small><div id="levels"><button>一楼</button><button>二楼</button><button>庭院</button></div><button aria-label="关闭" id="dismiss">×</button></nav><div id="floor"></div><p>海面在图上方　·　点选房间前往</p></article></dialog>
+<div id="hint"></div>
+<script type="module" src="arrival.js?v=15"></script>
+</html>
