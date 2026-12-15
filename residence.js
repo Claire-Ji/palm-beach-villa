@@ -521,6 +521,7 @@ function frame(now){
     const gl=renderer.getContext();
     frameFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
   }
+  if(firstFrame)reportView();
   firstFrame?.();firstFrame=null;
   frames++;frameTime=performance.now();
   if(frameTime-t0>=1700){
@@ -548,7 +549,12 @@ export function enter(page,view){
  return new Promise(resolve=>{firstFrame=resolve});
 }
 $('close').onclick=()=>{body.className='';live=false;firstFrame?.();firstFrame=null;document.exitPointerLock();keys.clear();rest()};
-$('sky').onchange=timeOfDay;$('quality').onchange=()=>{resize();sharpen()};$('spot').onchange=e=>go(e.target.selectedIndex);
+function reportView(){
+ if(live)document.dispatchEvent(new CustomEvent('villa-view',{detail:{
+  mode:'walk',spot:$('spot').selectedIndex,sky:$('sky').selectedIndex
+ }}));
+}
+$('sky').onchange=()=>{timeOfDay();reportView()};$('quality').onchange=()=>{resize();sharpen()};$('spot').onchange=e=>{go(e.target.selectedIndex);reportView()};
 $('lights').onclick=()=>{lights=!lights;setLights()};
 let standPose;
 $('sit').onclick=()=>{

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Palm Beach Residence · 佛罗里达海岸住宅</title>
 <link rel="icon" href="data:,">
-<link rel="modulepreload" href="panorama.js?v=16"><link rel="modulepreload" href="coast.js"><link rel="modulepreload" href="soundtrack.js"><link rel="modulepreload" href="book.js?v=16"><link rel="stylesheet" href="plan.css?v=16"><style>
+<link rel="modulepreload" href="panorama.js?v=17"><link rel="modulepreload" href="coast.js"><link rel="modulepreload" href="soundtrack.js"><link rel="modulepreload" href="book.js?v=17"><link rel="stylesheet" href="plan.css?v=17"><style>
 *{box-sizing:border-box}body{margin:0;background:#1e2e29;color:#fffaed;font:14px "Noto Sans SC",system-ui,sans-serif;overflow:hidden;--pad:clamp(20px,4vw,76px)}canvas,#cover,#shade{position:fixed;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#cover{object-fit:cover;object-position:50% 51%}#shade{pointer-events:none;background:linear-gradient(#1a18154a,transparent 20%,transparent 50%,#160d067d 84%,#1d110bac)}button,select{font:inherit;letter-spacing:.04em;cursor:pointer;border:none;border-radius:50px;padding:13px 20px;background:#fef8ea;color:#213931;transition:background .2s}button:hover,select:hover{background:#dfcda3}button:disabled{opacity:.7}
 header,footer{position:fixed;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;gap:14px}header{top:30px;text-shadow:0 2px 10px #190d06a6;pointer-events:none}header>*{pointer-events:auto}footer{bottom:var(--pad);align-items:flex-end}small{font:500 11px Arial,sans-serif;letter-spacing:.22em}h1{font:normal clamp(56px,7vw,124px)/1 'Times New Roman',serif;letter-spacing:-.045em;margin:0 0 12px}i{font:italic normal 24px Georgia,serif}#stamp{display:flex;align-items:center;gap:20px}#stamp i{border:1px solid #fff9;border-radius:100%;width:54px;height:54px;display:grid;place-items:center}.title span{letter-spacing:.17em;font-size:13px}#enter{min-width:182px;padding:17px 24px;font-weight:500}#enter b{padding-left:30px;font-size:19px}
 #bar,#prefs,#close,#hint,.live #cover,.live footer,.live #credit,.hidden header,.hidden #bar,.hidden #prefs,.hidden #hint{display:none}.live:not(.hidden) #bar,.live #close,.live:not(.hidden) #prefs.open{display:flex}
@@ -21,9 +21,9 @@ header,footer{position:fixed;left:var(--pad);right:var(--pad);display:flex;align
 @media(max-width:760px){h1{font-size:clamp(43px,10.2vw,64px)}#bar{bottom:14px}#prefs{bottom:118px}#hint{width:83%}#bar select{padding-right:24px}#cover{object-position:var(--focus,50%) center}.pagination button{width:38px;height:38px}}
 .sun-control output{font:12px system-ui;color:#ffda9c;padding-left:4px}.sun-control input{width:44%}.sun-control input:disabled{opacity:.45}
 </style>
-<link rel="stylesheet" href="immersive.css?v=16">
-<link rel="stylesheet" href="showroom.css?v=16">
-<script type="importmap">{"imports":{"./plan.js":"./plan.js?v=16","./showroom.js":"./showroom.js?v=16","./sunshafts.js":"./sunshafts.js?v=16","./shore.js":"./shore.js?v=16","./book.js":"./book.js?v=16","./residence.js":"./residence.js?v=16","./stream.js":"./stream.js?v=16","./daylight.js":"./daylight.js?v=16","./walk.js":"./walk.js?v=16","./panorama.js":"./panorama.js?v=16","three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<link rel="stylesheet" href="immersive.css?v=17">
+<link rel="stylesheet" href="showroom.css?v=17">
+<script type="importmap">{"imports":{"./plan.js":"./plan.js?v=17","./showroom.js":"./showroom.js?v=17","./sunshafts.js":"./sunshafts.js?v=17","./shore.js":"./shore.js?v=17","./book.js":"./book.js?v=17","./residence.js":"./residence.js?v=17","./stream.js":"./stream.js?v=17","./daylight.js":"./daylight.js?v=17","./walk.js":"./walk.js?v=17","./panorama.js":"./panorama.js?v=17","three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <canvas id="walk"></canvas>
 <canvas id="sphere" aria-label="360 度全景"></canvas>
 <div id="shade"></div>
@@ -94,5 +94,6 @@ header,footer{position:fixed;left:var(--pad);right:var(--pad);display:flex;align
 <p>拖动环顾 · 双击锁定鼠标 · Esc 释放<br>WASD 移动 · Shift 加速<br>E 开关入户门 · H 隐藏界面<br>触屏左侧滑动移动，右侧滑动环顾</p><div id="fps"></div></aside>
 <dialog id="plan" aria-label="住宅平面图"><article><nav><small>PALM BEACH　 /　 PLAN</small><div id="levels"><button>一楼</button><button>二楼</button><button>庭院</button></div><button aria-label="关闭" id="dismiss">×</button></nav><div id="floor"></div><p>海面在图上方　·　点选房间前往</p></article></dialog>
 <div id="hint"></div>
-<script type="module" src="arrival.js?v=16"></script>
+<script type="module" src="analytics.js?v=17"></script>
+<script type="module" src="arrival.js?v=17"></script>
 </html>

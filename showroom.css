@@ -257,3 +257,20 @@ body:not(.preparing) #transfer b,.pending #transfer b,.hidden #transfer:not([hid
  #panoNav button{min-width:0;padding-inline:0}
  #panoUI>div>span{font-size:11px;letter-spacing:0}
 }
+
+/* Optional measurement. Keep the choice outside the 3D view and its controls. */
+#privacyPanel:not([hidden]){display:flex;gap:18px;align-items:center;border-block:1px solid var(--line);padding:14px var(--side);background:#15151f;font-size:13px;line-height:1.7;color:#dedee5}
+#privacyPanel strong{color:var(--white);margin-right:6px}
+#privacyInfo,#privacyDetails a{color:var(--sky);font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+#privacyDetails{margin:8px 0 0}
+.privacyChoices{display:flex;gap:10px;margin-left:auto}
+.privacyChoices button{color:var(--white);min-width:78px;padding:9px 13px;border:1px solid #ffffff75;font-size:14px}
+.privacyChoices button:hover{color:var(--ink);background:var(--white)}
+.sphere.pending #privacyPanel:not([hidden]){display:none}
+#colophon{flex-wrap:wrap}
+@media(max-width:760px){
+ #privacyPanel:not([hidden]){align-items:stretch;flex-direction:column;gap:10px}
+ .privacyChoices{margin-left:0}
+ .privacyChoices button{flex:1}
+ #colophon>span{order:-1}
+}

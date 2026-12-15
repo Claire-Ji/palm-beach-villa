@@ -194,6 +194,11 @@ async function select(n,previewOnly=false,hour=n===3?4:dryHour){
    timeButtons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===hour)));
    $('poolHours').hidden=false;
   }
+  if(!shown&&!previewOnly){
+   const spot=[0,9,16,16,10][index];
+   const sky=terrace?hour:(index===1?0:1);
+   document.dispatchEvent(new CustomEvent('villa-view',{detail:{mode:'panorama',spot,sky}}));
+  }
   valid=shown=true;storm(index===3);
   if(small)c.dataset.preview='1';else delete c.dataset.preview;
   $('panoTitle').textContent=title;$('panoPart').textContent=text;
